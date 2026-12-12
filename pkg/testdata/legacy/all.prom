@@ -1,0 +1,83 @@
+# HELP ikuai_cpu_temperature 
+# TYPE ikuai_cpu_temperature gauge
+ikuai_cpu_temperature 42
+# HELP ikuai_cpu_usage_ratio IKuai CPU usage ratio
+# TYPE ikuai_cpu_usage_ratio gauge
+ikuai_cpu_usage_ratio{id="core/0"} 0.125
+ikuai_cpu_usage_ratio{id="core/1"} 0.25
+# HELP ikuai_device_count 
+# TYPE ikuai_device_count gauge
+ikuai_device_count 2
+# HELP ikuai_device_info ikuai_device_info
+# TYPE ikuai_device_info gauge
+ikuai_device_info{comment="example",hostname="fixture-v4",id="device/192.0.2.10",ip_addr="192.0.2.10",ip_version="4",mac="02:00:00:00:00:10"} 1
+ikuai_device_info{comment="example",hostname="fixture-v6",id="device/2001:db8::10",ip_addr="2001:db8::10",ip_version="6",mac="02:00:00:00:00:10"} 1
+# HELP ikuai_exporter_metrics_collector_status 
+# TYPE ikuai_exporter_metrics_collector_status gauge
+ikuai_exporter_metrics_collector_status{type="interfaceInfo"} 0
+ikuai_exporter_metrics_collector_status{type="lanDevice"} 0
+ikuai_exporter_metrics_collector_status{type="sysStat"} 0
+# HELP ikuai_iface_info 
+# TYPE ikuai_iface_info gauge
+ikuai_iface_info{comment="local",id="iface/lan1",interface="lan1",internet="",ip_addr="198.51.100.1",parent_interface=""} 1
+ikuai_iface_info{comment="uplink",id="iface/wan1",interface="wan1",internet="1",ip_addr="192.0.2.2",parent_interface="eth0"} 1
+# HELP ikuai_memory_buffers_bytes 
+# TYPE ikuai_memory_buffers_bytes gauge
+ikuai_memory_buffers_bytes 64
+# HELP ikuai_memory_cached_bytes 
+# TYPE ikuai_memory_cached_bytes gauge
+ikuai_memory_cached_bytes 128
+# HELP ikuai_memory_size_bytes 
+# TYPE ikuai_memory_size_bytes gauge
+ikuai_memory_size_bytes 1024
+# HELP ikuai_memory_usage_bytes 
+# TYPE ikuai_memory_usage_bytes gauge
+ikuai_memory_usage_bytes 768
+# HELP ikuai_network_conn_count 
+# TYPE ikuai_network_conn_count gauge
+ikuai_network_conn_count{id="device/192.0.2.10"} 3
+ikuai_network_conn_count{id="device/2001:db8::10"} 4
+ikuai_network_conn_count{id="host"} 7
+ikuai_network_conn_count{id="iface/lan1"} 0
+ikuai_network_conn_count{id="iface/wan1"} 7
+# HELP ikuai_network_recv_bytes 
+# TYPE ikuai_network_recv_bytes counter
+ikuai_network_recv_bytes{id="device/192.0.2.10"} 2000
+ikuai_network_recv_bytes{id="device/2001:db8::10"} 4000
+ikuai_network_recv_bytes{id="host"} 20000
+ikuai_network_recv_bytes{id="iface/lan1"} 1000
+ikuai_network_recv_bytes{id="iface/wan1"} 20000
+# HELP ikuai_network_recv_kbytes_per_second 
+# TYPE ikuai_network_recv_kbytes_per_second gauge
+ikuai_network_recv_kbytes_per_second{id="device/192.0.2.10"} 10
+ikuai_network_recv_kbytes_per_second{id="device/2001:db8::10"} 20
+ikuai_network_recv_kbytes_per_second{id="host"} 100
+ikuai_network_recv_kbytes_per_second{id="iface/lan1"} 4
+ikuai_network_recv_kbytes_per_second{id="iface/wan1"} 100
+# HELP ikuai_network_send_bytes 
+# TYPE ikuai_network_send_bytes counter
+ikuai_network_send_bytes{id="device/192.0.2.10"} 1000
+ikuai_network_send_bytes{id="device/2001:db8::10"} 3000
+ikuai_network_send_bytes{id="host"} 10000
+ikuai_network_send_bytes{id="iface/lan1"} 500
+ikuai_network_send_bytes{id="iface/wan1"} 10000
+# HELP ikuai_network_send_kbytes_per_second 
+# TYPE ikuai_network_send_kbytes_per_second gauge
+ikuai_network_send_kbytes_per_second{id="device/192.0.2.10"} 5
+ikuai_network_send_kbytes_per_second{id="device/2001:db8::10"} 15
+ikuai_network_send_kbytes_per_second{id="host"} 50
+ikuai_network_send_kbytes_per_second{id="iface/lan1"} 2
+ikuai_network_send_kbytes_per_second{id="iface/wan1"} 50
+# HELP ikuai_up 
+# TYPE ikuai_up gauge
+ikuai_up{id="host"} 1
+ikuai_up{id="iface/lan1"} 1
+ikuai_up{id="iface/wan1"} 1
+# HELP ikuai_uptime 
+# TYPE ikuai_uptime counter
+ikuai_uptime{id="host"} 3600
+ikuai_uptime{id="iface/lan1"} 0
+ikuai_uptime{id="iface/wan1"} 0
+# HELP ikuai_version IKuai version info
+# TYPE ikuai_version gauge
+ikuai_version{arch="x86",version="4.0.0",verstring="fixture"} 1

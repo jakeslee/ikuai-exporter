@@ -1,0 +1,20 @@
+{
+  "code": 0,
+  "results": {
+    "total": 1,
+    "data": [
+      {
+        "id": 1,
+        "ip_addr": "192.0.2.10",
+        "mac": "02:00:00:00:00:10",
+        "hostname": "fixture-v4",
+        "comment": "example",
+        "total_up": 1000,
+        "total_down": 2000,
+        "upload": 5,
+        "download": 10,
+        "connect_num": 3
+      }
+    ]
+  }
+}

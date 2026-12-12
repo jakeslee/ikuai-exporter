@@ -1,0 +1,8 @@
+# HELP ikuai_exporter_metrics_collector_status 
+# TYPE ikuai_exporter_metrics_collector_status gauge
+ikuai_exporter_metrics_collector_status{type="interfaceInfo"} 1
+ikuai_exporter_metrics_collector_status{type="lanDevice"} 1
+ikuai_exporter_metrics_collector_status{type="sysStat"} 1
+# HELP ikuai_up 
+# TYPE ikuai_up gauge
+ikuai_up{id="host"} 0

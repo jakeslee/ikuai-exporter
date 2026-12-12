@@ -1,0 +1,24 @@
+groups:
+  - name: ikuai-v4
+    rules:
+      - alert: IKuaiExporterUnavailable
+        expr: up{job="ikuai-v4"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: 'iKuai exporter {{ $labels.instance }} is unavailable'
+      - alert: IKuaiCollectionFailed
+        expr: ikuai_collector_success{job="ikuai-v4"} == 0
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: 'iKuai collector {{ $labels.collector }} failed on {{ $labels.instance }}'
+      - alert: IKuaiClientCollectionTruncated
+        expr: ikuai_collector_truncated{job="ikuai-v4"} == 1
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: 'iKuai collector {{ $labels.collector }} exceeded limits on {{ $labels.instance }}'

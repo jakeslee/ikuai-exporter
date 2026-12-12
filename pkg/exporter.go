@@ -7,7 +7,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/jakeslee/ikuai-exporter/pkg/utils"
 	v4 "github.com/jakeslee/ikuai/v4"
 	action_v4 "github.com/jakeslee/ikuai/v4/action"
 	"github.com/prometheus/client_golang/prometheus"
@@ -134,9 +133,7 @@ func (i *IKuaiExporter) Describe(descs chan<- *prometheus.Desc) {
 func (i *IKuaiExporter) CollectSysStat(metrics chan<- prometheus.Metric) error {
 	stat, err := i.ikuai.ShowSysStat()
 	if err != nil || !stat.Ok() {
-		logrus.WithFields(logrus.Fields{
-			"result": stat,
-		}).WithError(err).Error("failed to collect ikuai sysStat")
+		logrus.Error("failed to collect ikuai sysStat")
 		return &CollectError{
 			Err:  err,
 			Type: "sysStat",
@@ -202,9 +199,7 @@ func (i *IKuaiExporter) CollectLanDevices(metrics chan<- prometheus.Metric) erro
 
 	lanDevice, err := i.ikuai.ShowMonitorLan()
 	if err != nil || !lanDevice.Ok() {
-		logrus.WithFields(logrus.Fields{
-			"result": utils.ToJsonString(lanDevice),
-		}).WithError(err).Error("failed to collect ikuai lanDevice")
+		logrus.Error("failed to collect ikuai lanDevice")
 
 		errs = append(errs, &CollectError{
 			Err:  err,
@@ -222,9 +217,7 @@ func (i *IKuaiExporter) CollectLanDevices(metrics chan<- prometheus.Metric) erro
 
 	lanDeviceIPV6, err := i.ikuai.ShowMonitorLanIPv6()
 	if err != nil || !lanDeviceIPV6.Ok() {
-		logrus.WithFields(logrus.Fields{
-			"result": utils.ToJsonString(lanDeviceIPV6),
-		}).WithError(err).Error("failed to collect ikuai lanDeviceIPv6")
+		logrus.Error("failed to collect ikuai lanDeviceIPv6")
 
 		errs = append(errs, &CollectError{
 			Err:  err,
@@ -269,9 +262,7 @@ func (i *IKuaiExporter) CollectLanDevices(metrics chan<- prometheus.Metric) erro
 func (i *IKuaiExporter) CollectInterfaceInfo(metrics chan<- prometheus.Metric) error {
 	interfaceInfo, err := i.ikuai.ShowMonitorInterface()
 	if err != nil || !interfaceInfo.Ok() {
-		logrus.WithFields(logrus.Fields{
-			"result": interfaceInfo,
-		}).WithError(err).Error("failed to collect ikuai interfaceInfo")
+		logrus.Error("failed to collect ikuai interfaceInfo")
 		return &CollectError{
 			Err:  err,
 			Type: "interfaceInfo",
@@ -285,7 +276,7 @@ func (i *IKuaiExporter) CollectInterfaceInfo(metrics chan<- prometheus.Metric) e
 func (i *IKuaiExporter) Collect(metrics chan<- prometheus.Metric) {
 	defer func() {
 		if errRecover := recover(); errRecover != nil {
-			logrus.WithField("err", errRecover).Error("collect ikuai panic")
+			logrus.Error("collect ikuai panic")
 
 			metrics <- prometheus.MustNewConstMetric(i.UpDesc, prometheus.GaugeValue, 0,
 				"host")
@@ -360,10 +351,7 @@ func (i *IKuaiExporter) interfaceMetrics(metrics chan<- prometheus.Metric, monit
 
 		ifaceConn, nErr := strconv.ParseInt(iface.ConnectNum, 10, 64)
 		if nErr != nil {
-			logrus.WithFields(logrus.Fields{
-				"iface":      iface.Interface,
-				"connectNum": iface.ConnectNum,
-			}).WithError(nErr).Debug("failed to parse iface connect num")
+			logrus.Debug("failed to parse iface connect num")
 			ifaceConn = 0
 		}
 

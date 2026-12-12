@@ -1,0 +1,36 @@
+{
+  "code": 0,
+  "results": {
+    "iface_stream": [
+      {
+        "interface": "wan1",
+        "comment": "uplink",
+        "ip_addr": "192.0.2.2",
+        "connect_num": "7",
+        "total_up": 10000,
+        "total_down": 20000,
+        "upload": 50,
+        "download": 100
+      },
+      {
+        "interface": "lan1",
+        "comment": "local",
+        "ip_addr": "198.51.100.1",
+        "connect_num": "--",
+        "total_up": 500,
+        "total_down": 1000,
+        "upload": 2,
+        "download": 4
+      }
+    ],
+    "iface_check": [
+      {
+        "interface": "wan1",
+        "internet": "1",
+        "parent_interface": "eth0",
+        "result": "success",
+        "updatetime": "invalid"
+      }
+    ]
+  }
+}

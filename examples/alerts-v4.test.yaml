@@ -1,0 +1,49 @@
+rule_files:
+  - alerts-v4.yaml
+evaluation_interval: 30s
+tests:
+  - interval: 30s
+    input_series:
+      - series: 'up{job="ikuai-v4",instance="router-a:9090"}'
+        values: '0 0 0 0 0 0'
+      - series: 'ikuai_collector_success{job="ikuai-v4",instance="router-b:9090",collector="clients_ipv4"}'
+        values: '0 0 0 0 0 0'
+      - series: 'ikuai_collector_truncated{job="ikuai-v4",instance="router-b:9090",collector="clients_ipv4"}'
+        values: '1 1 1 1 1 1'
+      - series: 'ikuai_collector_success{job="ikuai-v4",instance="router-c:9090",collector="system"}'
+        values: '1 1 1 1 1 1'
+      - series: 'up{job="unrelated",instance="router-d:9090"}'
+        values: '0 0 0 0 0 0'
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: IKuaiExporterUnavailable
+        exp_alerts: []
+      - eval_time: 2m
+        alertname: IKuaiExporterUnavailable
+        exp_alerts:
+          - exp_labels:
+              job: ikuai-v4
+              instance: router-a:9090
+              severity: critical
+            exp_annotations:
+              summary: 'iKuai exporter router-a:9090 is unavailable'
+      - eval_time: 2m
+        alertname: IKuaiCollectionFailed
+        exp_alerts:
+          - exp_labels:
+              job: ikuai-v4
+              instance: router-b:9090
+              collector: clients_ipv4
+              severity: warning
+            exp_annotations:
+              summary: 'iKuai collector clients_ipv4 failed on router-b:9090'
+      - eval_time: 2m
+        alertname: IKuaiClientCollectionTruncated
+        exp_alerts:
+          - exp_labels:
+              job: ikuai-v4
+              instance: router-b:9090
+              collector: clients_ipv4
+              severity: warning
+            exp_annotations:
+              summary: 'iKuai collector clients_ipv4 exceeded limits on router-b:9090'

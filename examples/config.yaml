@@ -1,0 +1,32 @@
+# Load explicitly: ikuai-exporter server --config.file examples/config.yaml
+# API v4 is opt-in. Omitting api_version preserves the legacy Action API.
+ikuai:
+  api_version: v4
+  url: https://router.example.internal
+  token_file: /run/secrets/ikuai_api_token
+  tls:
+    insecure_skip_verify: false
+    # ca_file: /etc/ikuai/ca.pem
+  request_timeout: 2s
+scrape:
+  timeout: 8s
+  api_concurrency: 2
+  response_max_bytes: 16777216
+metrics:
+  legacy: true # Expose original metrics alongside v4 metrics; set false to disable.
+collectors:
+  enabled: [system, interfaces]
+  # Optional: clients_ipv4, clients_ipv6, physical
+clients:
+  page_size: 500
+  max_pages: 20
+  max_clients: 10000
+  allow_ips: []
+  allow_macs: []
+  include_display_name: false
+  include_comment: false
+web:
+  listen_address: ':9090'
+  max_requests_in_flight: 2
+log:
+  level: info

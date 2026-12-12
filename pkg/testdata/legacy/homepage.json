@@ -1,0 +1,37 @@
+{
+  "code": 0,
+  "results": {
+    "sysstat": {
+      "verinfo": {
+        "version": "4.0.0",
+        "arch": "x86",
+        "verstring": "fixture"
+      },
+      "cpu": [
+        "12.50%",
+        "25%"
+      ],
+      "cputemp": [
+        42,
+        43
+      ],
+      "memory": {
+        "total": 1024,
+        "available": 256,
+        "cached": 128,
+        "buffers": 64
+      },
+      "online_user": {
+        "count": 2
+      },
+      "uptime": 3600,
+      "stream": {
+        "total_up": 10000,
+        "total_down": 20000,
+        "upload": 50,
+        "download": 100,
+        "connect_num": 7
+      }
+    }
+  }
+}

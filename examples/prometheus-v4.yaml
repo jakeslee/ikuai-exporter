@@ -1,0 +1,11 @@
+global:
+  scrape_interval: 30s
+  evaluation_interval: 30s
+rule_files:
+  - alerts-v4.yaml
+scrape_configs:
+  - job_name: ikuai-v4
+    scrape_timeout: 10s
+    static_configs:
+      # Replace with the exporter address reachable from Prometheus.
+      - targets: ['ikuai-exporter-v4:9090']

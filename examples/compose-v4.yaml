@@ -1,0 +1,15 @@
+services:
+  ikuai-exporter-v4:
+    image: ghcr.io/jakeslee/ikuai-exporter:latest
+    restart: unless-stopped
+    environment:
+      IKUAI_API_VERSION: v4
+      IKUAI_URL: https://router.example.internal
+      IKUAI_TOKEN_FILE: /run/secrets/ikuai_api_token
+    secrets:
+      - ikuai_api_token
+    ports:
+      - '9091:9090'
+secrets:
+  ikuai_api_token:
+    file: ./secrets/ikuai_api_token
