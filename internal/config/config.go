@@ -52,8 +52,8 @@ func AddFlags(f *pflag.FlagSet) {
 	f.StringP("level", "l", d.Level, "Log level")
 	f.String("config.file", "", "Explicit YAML configuration file")
 	f.String("api-version", "", "API version: empty preserves the legacy API; v4 enables REST")
-	f.String("token", "", "REST Bearer token; prefer token-file")
-	f.String("token-file", "", "File containing the REST Bearer token, reloaded each scrape")
+	f.String("token", "", "REST token without the Bearer prefix (env IKUAI_TOKEN), mutually exclusive with token-file")
+	f.String("token-file", "", "REST token file reloaded each scrape (env IKUAI_TOKEN_FILE)")
 	f.Bool("legacy-metrics", true, "Also expose original metrics from REST data (v4 only)")
 	f.String("ca-file", "", "PEM certificate authority file for REST TLS")
 	f.Duration("request-timeout", 2*time.Second, "REST request timeout")
@@ -67,7 +67,7 @@ func AddFlags(f *pflag.FlagSet) {
 	f.StringSlice("allow-ips", nil, "Allowed client IP addresses or CIDRs")
 	f.StringSlice("allow-macs", nil, "Allowed client MAC addresses")
 	f.Bool("include-display-name", false, "Include client display names in info metrics")
-	f.Bool("include-comment", false, "Include comments in info metrics")
+	f.Bool("include-comment", true, "Include client and interface comments in v4 info metrics")
 	f.String("web.listen-address", ":9090", "Exporter HTTP listen address")
 }
 
@@ -349,7 +349,7 @@ func Load(f *pflag.FlagSet) (Config, error) {
 	list(&v.AllowIPs, "allow-ips", r.value("allow-ips", "IKUAI_ALLOW_IPS", "clients.allow_ips", nil))
 	list(&v.AllowMACs, "allow-macs", r.value("allow-macs", "IKUAI_ALLOW_MACS", "clients.allow_macs", nil))
 	boolean(&v.IncludeDisplayName, "include-display-name", r.value("include-display-name", "IKUAI_INCLUDE_DISPLAY_NAME", "clients.include_display_name", false))
-	boolean(&v.IncludeComment, "include-comment", r.value("include-comment", "IKUAI_INCLUDE_COMMENT", "clients.include_comment", false))
+	boolean(&v.IncludeComment, "include-comment", r.value("include-comment", "IKUAI_INCLUDE_COMMENT", "clients.include_comment", true))
 	if r.oldExplicit("username") || r.oldExplicit("password") || file["ikuai.username"] != nil || file["ikuai.password"] != nil {
 		c.Warnings = append(c.Warnings, "Legacy username/password are unused in API v4 mode")
 	}
@@ -370,7 +370,7 @@ func (v *V4) Validate() error {
 		return errors.New("v4 url must be an explicit HTTP(S) origin without credentials, query or path")
 	}
 	if (v.Token == "") == (v.TokenFile == "") {
-		return errors.New("v4 requires exactly one of token or token-file")
+		return errors.New("v4 requires exactly one of token (IKUAI_TOKEN) or token-file (IKUAI_TOKEN_FILE)")
 	}
 	if _, err := ReadToken(v.Token, v.TokenFile); err != nil {
 		return err

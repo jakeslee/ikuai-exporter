@@ -54,7 +54,10 @@ func Interfaces(data *ikuaiapi.Interfaces, opts Options) ([]model.Sample, error)
 		s, hasStream := streams[name]
 		ip, comment := c.IP, c.Comment
 		if hasStream {
-			ip, comment = s.IP, s.Comment
+			ip = s.IP
+			if s.Comment != "" {
+				comment = s.Comment
+			}
 		}
 		labels := []string{name, c.ParentInterface, c.Internet, ip}
 		if opts.IncludeComment {

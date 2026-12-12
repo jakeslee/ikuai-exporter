@@ -1,0 +1,12 @@
+services:
+  ikuai-exporter-v4:
+    image: ghcr.io/jakeslee/ikuai-exporter:latest
+    restart: unless-stopped
+    environment:
+      IKUAI_API_VERSION: v4
+      IKUAI_URL: "${IKUAI_URL:?Set IKUAI_URL to the router origin}"
+      IKUAI_TOKEN: "${IKUAI_TOKEN:?Set IKUAI_TOKEN without the Bearer prefix}"
+      IKUAI_MODULES: "${IKUAI_MODULES:-system,interfaces}"
+      IKUAI_INCLUDE_COMMENT: "${IKUAI_INCLUDE_COMMENT:-true}"
+    ports:
+      - '9091:9090'

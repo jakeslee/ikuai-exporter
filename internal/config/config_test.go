@@ -143,6 +143,9 @@ func TestV4DefaultsAndLegacyModuleMapping(t *testing.T) {
 		t.Fatal(e)
 	}
 	v := c.V4
+	if !v.IncludeComment || v.IncludeDisplayName {
+		t.Fatal("v4 should include comments but omit display names by default")
+	}
 	if v.InsecureSkip || v.RequestTimeout != 2*time.Second || v.ScrapeTimeout != 8*time.Second || v.APIConcurrency != 2 || v.MaxRequestsInFlight != 2 || v.PageSize != 500 || v.MaxPages != 20 || v.MaxClients != 10000 || v.ResponseMaxBytes != 16<<20 || !reflect.DeepEqual(v.Modules, []string{"system", "interfaces"}) {
 		t.Fatal("incorrect v4 defaults")
 	}
@@ -153,6 +156,26 @@ func TestV4DefaultsAndLegacyModuleMapping(t *testing.T) {
 	if !reflect.DeepEqual(c.V4.Modules, []string{"system", "clients_ipv4", "clients_ipv6", "interfaces"}) {
 		t.Fatalf("modules=%v", c.V4.Modules)
 	}
+}
+
+func TestV4CommentOverrides(t *testing.T) {
+	cleanEnv(t)
+	path := writeConfig(t, "clients:\n  include_comment: false\n")
+	args := []string{"--api-version=v4", "--url=https://router.test", "--token=example", "--config.file=" + path}
+	check := func(want bool, extra ...string) {
+		t.Helper()
+		cfg, err := Load(flags(t, append(args, extra...)...))
+		if err != nil || cfg.V4.IncludeComment != want {
+			t.Fatalf("include-comment = %v, want %v, error = %v", cfg.V4.IncludeComment, want, err)
+		}
+	}
+	check(false)
+	t.Setenv("IKUAI_INCLUDE_COMMENT", "true")
+	check(true)
+	check(false, "--include-comment=false")
+	t.Setenv("IKUAI_INCLUDE_COMMENT", "false")
+	check(false)
+	check(true, "--include-comment")
 }
 
 func TestTokenNeverSelectsV4(t *testing.T) {
@@ -208,6 +231,34 @@ func TestStrictNewFieldParsing(t *testing.T) {
 				t.Fatal("expected parse error")
 			}
 		})
+	}
+}
+
+func TestTokenEnvironment(t *testing.T) {
+	cleanEnv(t)
+	t.Setenv("IKUAI_TOKEN", "env-token")
+	legacy, err := Load(flags(t))
+	if err != nil || legacy.APIVersion != "" || legacy.V4.Token != "" {
+		t.Fatal("IKUAI_TOKEN alone must not enable REST")
+	}
+	path := writeConfig(t, "ikuai:\n  api_version: v4\n  url: https://router.test\n  token: yaml-token\n")
+	file := "--config.file=" + path
+	cfg, err := Load(flags(t, file))
+	if err != nil || cfg.V4.Token != "env-token" {
+		t.Fatal("IKUAI_TOKEN must override the YAML token")
+	}
+	cfg, err = Load(flags(t, file, "--token=cli-token"))
+	if err != nil || cfg.V4.Token != "cli-token" {
+		t.Fatal("--token must override IKUAI_TOKEN")
+	}
+	t.Setenv("IKUAI_TOKEN_FILE", path)
+	if _, err := Load(flags(t, file)); err == nil || strings.Contains(err.Error(), "env-token") {
+		t.Fatal("conflicting token sources must fail without exposing the token")
+	}
+	t.Setenv("IKUAI_TOKEN_FILE", "")
+	t.Setenv("IKUAI_TOKEN", "")
+	if _, err := Load(flags(t, file)); err == nil {
+		t.Fatal("empty IKUAI_TOKEN must not fall back to YAML")
 	}
 }
 

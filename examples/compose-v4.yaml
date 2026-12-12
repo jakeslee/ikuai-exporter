@@ -6,6 +6,8 @@ services:
       IKUAI_API_VERSION: v4
       IKUAI_URL: https://router.example.internal
       IKUAI_TOKEN_FILE: /run/secrets/ikuai_api_token
+      IKUAI_MODULES: "${IKUAI_MODULES:-system,interfaces}"
+      IKUAI_INCLUDE_COMMENT: "${IKUAI_INCLUDE_COMMENT:-true}"
     secrets:
       - ikuai_api_token
     ports:

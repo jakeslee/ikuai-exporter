@@ -30,6 +30,7 @@ func testConfig(t *testing.T, args ...string) config.Config {
 }
 
 func TestOldCommandAndTokenUseActionOnly(t *testing.T) {
+	t.Setenv("IKUAI_API_VERSION", "")
 	var mu sync.Mutex
 	var paths []string
 	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -105,7 +106,79 @@ func TestOldCommandAndTokenUseActionOnly(t *testing.T) {
 	}
 }
 
+func TestV4TokenFromEnvironment(t *testing.T) {
+	const token = "fixture-token+/="
+	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/api/v4.0/monitoring/interfaces-status" || r.Header.Get("Authorization") != "Bearer "+token {
+			t.Error("expected REST request with the environment token")
+			w.WriteHeader(http.StatusUnauthorized)
+			return
+		}
+		_, _ = io.WriteString(w, `{"message":"Success","results":{"iface_check":[],"iface_stream":[]}}`)
+	}))
+	defer upstream.Close()
+	t.Setenv("IKUAI_API_VERSION", "v4")
+	t.Setenv("IKUAI_URL", upstream.URL)
+	t.Setenv("IKUAI_MODULES", "interfaces")
+	t.Setenv("IKUAI_TOKEN", token)
+	t.Setenv("IKUAI_TOKEN_FILE", "")
+	handler, err := newHandler(testConfig(t))
+	if err != nil {
+		t.Fatal(err)
+	}
+	response := httptest.NewRecorder()
+	handler.ServeHTTP(response, httptest.NewRequest(http.MethodGet, "/metrics", nil))
+	body := response.Body.String()
+	if response.Code != http.StatusOK || !strings.Contains(body, "ikuai_scrape_success 1") || strings.Contains(body, token) {
+		t.Fatal("expected successful scrape without exposing the environment token")
+	}
+}
+
+func TestV4TrafficTableComments(t *testing.T) {
+	// Keep the default case independent of the invoking shell.
+	t.Setenv("IKUAI_INCLUDE_COMMENT", "")
+	if err := os.Unsetenv("IKUAI_INCLUDE_COMMENT"); err != nil {
+		t.Fatal(err)
+	}
+	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/api/v4.0/monitoring/interfaces-status":
+			_, _ = io.WriteString(w, `{"message":"Success","results":{
+				"iface_check":[{"interface":"wan1","comment":"线路一","result":"success","updatetime":"1700000000"}],
+				"iface_stream":[{"interface":"wan1","comment":"","total_up":100,"total_down":200,"upload":1,"download":2,"connect_num":"3"}]}}`)
+		case "/api/v4.0/monitoring/clients-online":
+			_, _ = io.WriteString(w, `{"message":"Success","results":{"total":1,"data":[
+				{"ip_addr":"192.0.2.1","hostname":"private-name","comment":"代理网关","total_up":100,"total_down":200,"connect_num":3}]}}`)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer upstream.Close()
+	args := []string{"--api-version=v4", "--url=" + upstream.URL, "--token=fixture", "--token-file=", "--modules=interfaces,clients_ipv4", "--legacy-metrics=false"}
+	for _, enabled := range []bool{true, false} {
+		if !enabled {
+			t.Setenv("IKUAI_INCLUDE_COMMENT", "false")
+		}
+		handler, err := newHandler(testConfig(t, args...))
+		if err != nil {
+			t.Fatal(err)
+		}
+		response := httptest.NewRecorder()
+		handler.ServeHTTP(response, httptest.NewRequest(http.MethodGet, "/metrics", nil))
+		body := response.Body.String()
+		if !strings.Contains(body, "ikuai_scrape_success 1") || strings.Contains(body, "private-name") {
+			t.Fatal("expected successful scrape without client names")
+		}
+		for _, comment := range []string{`comment="线路一"`, `comment="代理网关"`} {
+			if strings.Contains(body, comment) != enabled {
+				t.Errorf("expected %s presence to be %t", comment, enabled)
+			}
+		}
+	}
+}
+
 func TestV4AuthFailureNeverFallsBack(t *testing.T) {
+	t.Setenv("IKUAI_TOKEN_FILE", "")
 	calls := 0
 	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		calls++

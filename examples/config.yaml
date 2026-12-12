@@ -24,7 +24,7 @@ clients:
   allow_ips: []
   allow_macs: []
   include_display_name: false
-  include_comment: false
+  include_comment: true # Applies to both client and interface info metrics.
 web:
   listen_address: ':9090'
   max_requests_in_flight: 2

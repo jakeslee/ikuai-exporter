@@ -50,7 +50,7 @@ promtool check rules examples/alerts-v4.yaml
 promtool test rules examples/alerts-v4.test.yaml
 ```
 
-新 Dashboard 的 14 个面板、17 条查询已核对现有指标名和 job/instance 限定；未在实际 Grafana 实例中部署或做视觉验收。
+v4 Dashboard 沿用原版 12 个面板的布局和显示设置。已在本地 Prometheus 3.5.0 和 Grafana 11.6.0 使用仅含 v4 指标的模拟数据验证 20 条查询，核对了 job 和 instance 筛选、表格列、双向流量图，以及启用和关闭名称与备注标签时的显示。
 
 ## 实机验证结果与发布限制
 
