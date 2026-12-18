@@ -33,6 +33,38 @@ func contains(t *testing.T, body, part string) {
 		t.Fatalf("missing %q in response", part)
 	}
 }
+func TestSystemScrapeWithEmptyFrequencies(t *testing.T) {
+	// IK-M60 firmware 4.0.318 reports an empty string per core (issue #13).
+	payload := strings.NewReplacer(
+		`"freq":["2000"]`, `"freq":["",""]`,
+		`"cputemp":[62]`, `"cputemp":[]`,
+	).Replace(systemJSON)
+	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		fmt.Fprint(w, payload)
+	}))
+	defer upstream.Close()
+	cfg := settings(upstream.URL, "system")
+	cfg.LegacyMetrics = true
+	h, err := NewV4Handler(cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	w := get(t, h)
+	if w.Code != http.StatusOK {
+		t.Fatalf("metrics status = %d", w.Code)
+	}
+	body := w.Body.String()
+	contains(t, body, `ikuai_collector_success{collector="system"} 1`)
+	contains(t, body, "ikuai_scrape_success 1")
+	contains(t, body, `ikuai_exporter_metrics_collector_status{type="sysStat"} 0`)
+	contains(t, body, `ikuai_system_cpu_usage_ratio{cpu="all"} 0.125`)
+	contains(t, body, "ikuai_system_memory_used_bytes 524288")
+	contains(t, body, "ikuai_system_transmit_bytes_per_second 123")
+	if strings.Contains(body, "ikuai_system_cpu_frequency_hertz") {
+		t.Fatal("empty frequencies must not produce samples")
+	}
+}
+
 func TestFreshScrapesPartialFailuresAndTokenRotation(t *testing.T) {
 	var calls atomic.Int32
 	var fail atomic.Bool

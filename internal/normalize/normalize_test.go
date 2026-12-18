@@ -60,6 +60,38 @@ func TestSystemUnitsAndAggregate(t *testing.T) {
 		}
 	}
 }
+func TestSystemFrequencyPreservesCoreIndex(t *testing.T) {
+	const metric = "ikuai_system_cpu_frequency_hertz"
+	s := systemFixture()
+	s.Frequency = []string{"", "1800"}
+	ss, err := System(s)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := sample(t, ss, metric, "1"); got != 1.8e9 {
+		t.Errorf("core 1 frequency = %g Hz, want 1.8e9", got)
+	}
+	for _, v := range ss {
+		if v.Name == metric && v.Labels[0] == "0" {
+			t.Error("unexpected frequency for core 0")
+		}
+	}
+}
+
+func TestSystemRejectsInvalidNonEmptyFrequency(t *testing.T) {
+	for _, value := range []string{"bad", "NaN", "+Inf", "-1"} {
+		t.Run(value, func(t *testing.T) {
+			s := systemFixture()
+			s.Frequency = []string{value}
+			ss, err := System(s)
+			if err == nil {
+				t.Errorf("expected an error for frequency %q", value)
+			}
+			absent(t, ss, "ikuai_system_cpu_frequency_hertz")
+		})
+	}
+}
+
 func TestInvalidFieldsAreNotZeros(t *testing.T) {
 	s := systemFixture()
 	s.CPU = []string{"", "NaN%", "101%"}

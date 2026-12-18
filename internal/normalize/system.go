@@ -34,6 +34,10 @@ func System(s *ikuaiapi.System) ([]model.Sample, error) {
 		}
 	}
 	for i, v := range s.Frequency {
+		// Some firmware leaves a core's frequency empty when unavailable.
+		if v == "" {
+			continue
+		}
 		n, e := strconv.ParseFloat(v, 64)
 		if e != nil {
 			b.invalid("frequency")
